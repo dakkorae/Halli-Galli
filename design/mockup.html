@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과일벨(가칭) — 할리갈리 모바일 시안 v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 과일 4종: main(과일) · tint(카드 바탕) · dot(바탕 무늬) */
+  --cherry:#e0262f; --cherry-t:#fff0ee; --cherry-d:#ffd9d4;
+  --lemon:#f5bd12;  --lemon-t:#fff8dc;  --lemon-d:#ffecaa;
+  --kiwi:#5aa72e;   --kiwi-t:#effae4;   --kiwi-d:#d4efbf;
+  --grape:#7b3fa6;  --grape-t:#f5ecfb;  --grape-d:#e3d0f2;
+  --felt:#16574f; --felt-2:#0f3f3a; --accent:#ffe14a; --navy:#232c57;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nanum Gothic',sans-serif;background:#f5f5f4;color:#111;word-break:keep-all;padding:40px 48px 80px}
+h1{font-family:'Black Han Sans';font-size:40px;font-weight:400;letter-spacing:-.5px}
+h2{font-family:'Black Han Sans';font-weight:400;font-size:22px;margin:46px 0 6px}
+p.lead{color:#555;margin-top:6px;font-size:15px;max-width:880px;line-height:1.6}
+p.note{color:#666;font-size:13.5px;margin-bottom:18px;line-height:1.6;max-width:880px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.cap{font-size:12px;color:#555;text-align:center;margin-top:8px;font-weight:700}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:900px}
+.legend div{background:#fff;border:1px solid #e7e7e5;border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.55}
+.legend b{font-family:'Black Han Sans';font-weight:400;font-size:15px;margin-right:6px}
+.legend em{font-style:normal;color:#c9720b;font-weight:800;font-size:12px}
+table.cmp{border-collapse:collapse;font-size:13.5px;background:#fff;border-radius:12px;overflow:hidden;max-width:900px;width:100%}
+table.cmp th,table.cmp td{border-bottom:1px solid #eee;padding:9px 12px;text-align:left;vertical-align:top}
+table.cmp th{background:#fafaf8;font-weight:800;font-size:12.5px;color:#555}
+
+/* ───────── 과일 카드 ───────── */
+.hc{--w:120px; --m:var(--cherry); --t:var(--cherry-t); --dt:var(--cherry-d);
+  width:var(--w); height:calc(var(--w)*1.4); font-size:calc(var(--w)/10);
+  position:relative; border-radius:1em; background:#fff; flex:none; user-select:none;
+  box-shadow:0 .1em .15em rgba(0,0,0,.12),0 .35em 1em rgba(0,0,0,.18)}
+.hc.f-cherry{--m:var(--cherry);--t:var(--cherry-t);--dt:var(--cherry-d)}
+.hc.f-lemon {--m:var(--lemon); --t:var(--lemon-t); --dt:var(--lemon-d)}
+.hc.f-kiwi  {--m:var(--kiwi);  --t:var(--kiwi-t);  --dt:var(--kiwi-d)}
+.hc.f-grape {--m:var(--grape); --t:var(--grape-t); --dt:var(--grape-d)}
+.hc .face{position:absolute;inset:.5em;border-radius:.65em;overflow:hidden;
+  background:radial-gradient(circle,var(--dt) .13em,transparent .15em) 0 0/1.1em 1.1em,var(--t);
+  box-shadow:inset 0 0 0 .18em var(--m)}
+.hc .face::after{content:"";position:absolute;inset:.42em;border-radius:.4em;border:.08em dashed var(--m);opacity:.35}
+.hc svg.fr{position:absolute;transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 .08em 0 rgba(0,0,0,.18))}
+/* 뒷면 */
+.hc.back .face{background:
+  radial-gradient(circle at 50% 50%,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 55%),
+  repeating-linear-gradient(45deg,#1d6b61 0 .6em,#16574f .6em 1.2em);box-shadow:none}
+.hc.back .face::after{border-color:#ffe14a;opacity:.55}
+.hc.back .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);width:7.4em;height:5.2em;border-radius:50%;
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 .18em 0 rgba(0,0,0,.25);z-index:1}
+.hc.back .logo svg{width:2.2em;height:2.2em}
+.hc.back .logo b{font-family:'Black Han Sans';font-weight:400;font-size:1.5em;line-height:1;color:var(--felt);letter-spacing:-.04em}
+/* 상태 */
+.hc.hit{box-shadow:0 0 0 .3em var(--accent),0 0 1.4em .3em rgba(255,225,74,.7)}
+.hc.dim{filter:saturate(.35) brightness(.75)}
+
+/* ───────── 폰 목업 ───────── */
+.phones{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start}
+.pwrap{flex:none}
+.pwrap .cap{font-size:13px;margin-top:12px;max-width:390px;line-height:1.5;text-align:left;font-weight:700}
+.pwrap .cap small{display:block;font-weight:400;color:#777;margin-top:2px}
+.phone{width:390px;height:800px;border-radius:46px;background:#111;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.scr{width:100%;height:100%;border-radius:36px;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse at 50% 46%,#22766b 0,var(--felt) 50%,var(--felt-2) 100%);color:#fff;display:flex;flex-direction:column}
+.scr.light{background:#f5f5f4;color:#111}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 4px;font-size:13px;font-weight:800}
+.topbar .code{background:rgba(0,0,0,.25);border-radius:99px;padding:5px 12px;letter-spacing:.12em}
+.topbar .ic{width:22px;height:22px;opacity:.9}
+.opps{display:flex;justify-content:space-around;padding:8px 6px 0}
+.opp{display:flex;flex-direction:column;align-items:center;gap:6px;width:112px;position:relative}
+.who{display:flex;align-items:center;gap:6px}
+.av{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--felt);display:grid;place-items:center;font-weight:800;font-size:13px;border:2.5px solid rgba(255,255,255,.3);flex:none}
+.turn .av{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,225,74,.35)}
+.who .nm{font-size:12px;font-weight:800;line-height:1.15}
+.who .nm small{display:block;font-size:10.5px;opacity:.75;font-weight:700}
+.slot{position:relative;width:78px;height:109px;border-radius:9px;border:2px dashed rgba(255,255,255,.22)}
+.slot .hc{position:absolute;left:-2px;top:-2px}
+.slot .hc.under{transform:rotate(-6deg) translate(-3px,2px)}
+.table{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;width:250px;height:250px;border-radius:50%;border:2px dashed rgba(255,255,255,.14);left:50%;top:50%;transform:translate(-50%,-50%)}
+.bell{width:168px;height:150px;position:relative;z-index:2;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.bell-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;opacity:.7}
+.me{padding:6px 18px 22px;background:linear-gradient(transparent,rgba(0,0,0,.28) 35%)}
+.melabel{display:flex;justify-content:space-between;align-items:center;padding:0 2px 10px;font-size:13px;font-weight:800}
+.timer{width:110px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.timer i{display:block;height:100%;width:62%;background:var(--accent)}
+.mine{display:flex;align-items:flex-end;justify-content:center;gap:26px}
+.mine .slot{width:100px;height:140px}
+.mine .lbl{text-align:center;font-size:11.5px;font-weight:800;opacity:.85;margin-top:8px}
+.deck{position:relative;width:100px;height:140px}
+.deck .hc{position:absolute;left:0;top:0}
+.deck .hc:nth-child(1){transform:translate(6px,6px)}
+.deck .hc:nth-child(2){transform:translate(3px,3px)}
+.deck.go .hc:last-child{box-shadow:0 0 0 4px var(--accent),0 .5em 1em rgba(0,0,0,.35);animation:bob 1.2s ease-in-out infinite}
+.deck .n{position:absolute;right:-12px;top:-12px;z-index:3;background:#fff;color:#111;font-family:'Black Han Sans';font-size:15px;padding:3px 8px;border-radius:99px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tapme{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;background:var(--accent);color:#111;font-family:'Black Han Sans';font-size:13px;padding:4px 10px;border-radius:99px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.banner{margin:0 18px 6px;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:800;text-align:center}
+/* 겹침 */
+.ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ov.win{background:radial-gradient(circle at 50% 50%,rgba(255,225,74,.35) 0,rgba(0,0,0,.45) 60%)}
+.ov.bad{background:rgba(150,20,20,.55)}
+.ov b{font-family:'Black Han Sans';font-weight:400;font-size:46px;line-height:1;color:var(--accent);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.ov.bad b{color:#fff}
+.ov p{font-size:14px;font-weight:800;margin-top:10px;line-height:1.5}
+.ov .chip{margin-top:12px;background:#fff;color:#111;border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.burst{position:absolute;left:50%;top:50%;width:300px;height:300px;transform:translate(-50%,-50%);z-index:1}
+.fly{position:absolute;z-index:11}
+/* 밝은 화면(대기실) */
+.hero{background:var(--felt);color:#fff;border-radius:24px;padding:18px 18px 16px;text-align:center;margin:20px 18px 0;position:relative;overflow:hidden}
+.hero .fan{position:relative;height:100px;margin-bottom:18px}
+
+.wm{font-family:'Black Han Sans';font-size:40px;line-height:1}
+.wm small{display:block;font-size:12px;letter-spacing:.4em;color:var(--accent);margin-top:6px}
+.panel{background:#fff;border:1px solid #e7e7e5;border-radius:18px;padding:16px;margin:12px 18px 0}
+.panel h3{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between}
+.panel h3 span{color:#8a8a8a;font-weight:700;font-size:12.5px}
+.lc{text-align:center}
+.lc small{font-size:12px;color:#8a8a8a;font-weight:700}
+.lc b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:40px;letter-spacing:.12em;line-height:1.1}
+.plist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.plist li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:13px;background:#f0f0ee;font-weight:800;font-size:14px}
+.plist .av{width:30px;height:30px;background:var(--felt);color:#fff;border:0}
+.plist .tag{margin-left:auto;font-size:11.5px;color:#8a8a8a;font-weight:700}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-weight:700;font-size:13.5px}
+.setting i{font-style:normal;background:#f0f0ee;border-radius:9px;padding:6px 10px;font-weight:800}
+.btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:15px;background:#111;color:#fff;font-weight:800;font-size:16px;margin:12px 18px 0}
+</style>
+</head>
+<body>
+<h1>과일벨<span style="font-size:20px;color:#999"> (가칭)</span> · 할리갈리 모바일 시안 v1</h1>
+<p class="lead">원카드 클래식과 같은 방식(각자 폰으로 방 코드 입장, Firebase 실시간 동기화)으로 만드는 할리갈리입니다. 규칙은 보드게임과 같고, 카드는 <b>“과일 4종 × 1~5개”라는 구성만 같고 과일 종류·그림·색·뒷면은 모두 새로</b> 그렸습니다. 그림은 이미지 파일 없이 전부 SVG 코드입니다.</p>
+
+<h2>1. 과일 카드 — 체리 · 레몬 · 키위 · 포도</h2>
+<p class="note">원작의 딸기·바나나·라임·자두 대신 <b>체리·레몬·키위·포도</b>를 씁니다. 색 계열은 비슷하게(빨강·노랑·초록·보라) 맞춰 감각은 살리고, 과일 모양은 확실히 다르게 했습니다. 과일은 주사위 눈 배치라 작은 화면에서도 개수가 한눈에 들어옵니다. 카드 바탕에는 과일 색 물방울 무늬와 점선 테두리를 넣었습니다.</p>
+<div id="fruits"></div>
+
+<h2>2. 카드 뒷면 · 종</h2>
+<p class="note">뒷면은 초록 펠트 사선 무늬에 종 로고. 종은 일반적인 호텔 데스크 벨 모양을 새로 그렸습니다(금색 돔 + 빨간 받침).</p>
+<div class="row" style="align-items:center;gap:28px">
+  <div><div id="backCard"></div><div class="cap">뒷면</div></div>
+  <div><svg id="bigBell" width="200" height="178" viewBox="0 0 200 178"></svg><div class="cap">종 (게임 화면 가운데)</div></div>
+</div>
+
+<h2>3. 덱 구성과 규칙 (보드게임과 동일)</h2>
+<table class="cmp">
+  <tr><th>과일 1종당</th><th>1개</th><th>2개</th><th>3개</th><th>4개</th><th>5개</th><th>합계</th></tr>
+  <tr><td>장수</td><td>5장</td><td>3장</td><td>3장</td><td>2장</td><td>1장</td><td><b>14장 × 4종 = 56장</b></td></tr>
+</table>
+<div class="legend" style="margin-top:12px">
+  <div><b>1. 나누기</b>56장을 섞어 모두에게 똑같이 뒷면으로 나눕니다(남는 카드는 빼 둡니다). 2~6명.</div>
+  <div><b>2. 뒤집기</b>순서대로 자기 더미 맨 위 카드를 한 장 뒤집어 자기 앞에 펼칩니다. 앞에 놓인 카드 위에 덮습니다.</div>
+  <div><b>3. 종 치기</b>펼쳐진 맨 윗장들에서 <b>어떤 과일이든 정확히 5개</b>가 보이면 종을 칩니다. 차례와 상관없이 누구나.</div>
+  <div><b>4. 성공</b>가장 먼저 친 사람이 모두가 펼친 카드를 전부 가져가 자기 더미 아래에 넣습니다.</div>
+  <div><b>5. 헛종</b>5개가 아닐 때 치면 다른 모든 사람에게 카드를 1장씩 줍니다.</div>
+  <div><b>6. 탈락·승리</b>뒤집을 카드가 다 떨어지면 탈락. 마지막까지 남은 한 사람이 승리합니다.</div>
+</div>
+
+<h2>4. 모바일로 옮기면서 정할 것</h2>
+<div class="legend">
+  <div><b>누가 먼저 쳤나</b>서버(Firebase)에 먼저 도착한 순서로 판정. 원카드 타임과 같은 방식입니다.</div>
+  <div><b>차례 제한시간</b>뒤집기 제한시간 기본 <b>5초</b>. 넘기거나 연결이 끊기면 방장 기기가 대신 뒤집습니다. <em>조절 가능</em></div>
+  <div><b>종 판정 중 멈춤</b>누가 종을 치면 1.5초 동안 결과를 보여 주고 뒤집기를 잠깐 멈춥니다.</div>
+  <div><b>헛종에 카드가 모자라면</b>있는 만큼만 차례대로 나눠 주고 탈락. <em>원작 규칙 그대로</em></div>
+  <div><b>연타 방지</b>헛종 뒤 1초 동안 종을 못 누르게 막습니다. <em>제안</em></div>
+  <div><b>진동·소리</b>종 치면 ‘땡!’ 소리와 진동. 메뉴에서 끌 수 있습니다.</div>
+</div>
+
+<h2>5. 화면 미리보기 (4명 기준)</h2>
+<p class="note">위쪽에 다른 사람 3명의 펼친 카드, 가운데 큰 종, 아래에 내 펼친 카드와 더미. 종은 화면에서 가장 크게 두어 엄지로 바로 칠 수 있게 했습니다. 5~6명이면 위쪽이 두 줄이 됩니다.</p>
+<div class="phones">
+  <div class="pwrap"><div class="phone"><div class="scr light" id="ph0"></div></div><div class="cap">① 대기실<small>원카드 클래식과 같은 흐름. 방 코드·QR·링크로 입장.</small></div></div>
+  <div class="pwrap"><div class="phone"><div class="scr" id="ph1"></div></div><div class="cap">② 내 차례<small>내 더미가 통통 튀며 ‘탭해서 뒤집기’. 지금은 어느 과일도 5개가 아님.</small></div></div>
+  <div class="pwrap"><div class="phone"><div class="scr" id="ph2"></div></div><div class="cap">③ 종 성공<small>체리 2 + 3 = 5개. 해당 카드가 빛나고 펼친 카드 전부가 친 사람에게 날아갑니다.</small></div></div>
+  <div class="pwrap"><div class="phone"><div class="scr" id="ph3"></div></div><div class="cap">④ 헛종<small>5개가 아닌데 침 → 다른 3명에게 1장씩.</small></div></div>
+</div>
+
+<script>
+/* ───── 과일 SVG (viewBox 0 0 100 100) ───── */
+const FR = {
+cherry:`
+  <path d="M36 66C40 44 50 28 64 16" fill="none" stroke="#6b3d1e" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M68 68C68 46 66 30 64 16" fill="none" stroke="#6b3d1e" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M64 17C70 6 84 4 92 10C84 20 72 22 64 17Z" fill="#4fa33a" stroke="#2f7a24" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M66 16C74 12 82 11 88 11" fill="none" stroke="#2f7a24" stroke-width="1.6"/>
+  <circle cx="34" cy="72" r="19" fill="#e0262f" stroke="#9e1420" stroke-width="3"/>
+  <circle cx="68" cy="74" r="19" fill="#e0262f" stroke="#9e1420" stroke-width="3"/>
+  <ellipse cx="27" cy="65" rx="5" ry="7" fill="#fff" opacity=".75" transform="rotate(30 27 65)"/>
+  <ellipse cx="61" cy="67" rx="5" ry="7" fill="#fff" opacity=".75" transform="rotate(30 61 67)"/>`,
+lemon:`
+  <g transform="rotate(-28 50 52)">
+    <path d="M8 52C14 30 34 22 50 22S86 30 92 52C86 74 66 82 50 82S14 74 8 52Z" fill="#ffd23a" stroke="#cf9300" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M4 52L12 47V57Z M96 52L88 47V57Z" fill="#ffd23a" stroke="#cf9300" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26 40C34 32 46 30 56 31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+    <circle cx="36" cy="60" r="1.6" fill="#e0a600"/><circle cx="60" cy="66" r="1.6" fill="#e0a600"/><circle cx="70" cy="44" r="1.6" fill="#e0a600"/>
+  </g>
+  <path d="M68 18C74 8 86 8 90 14C82 20 74 22 68 18Z" fill="#4fa33a" stroke="#2f7a24" stroke-width="2.2" stroke-linejoin="round"/>`,
+kiwi:`
+  <circle cx="50" cy="52" r="40" fill="#8a5a2b" stroke="#5d3a17" stroke-width="3"/>
+  <circle cx="50" cy="52" r="34" fill="#6fbf3a"/>
+  <circle cx="50" cy="52" r="25" fill="#9ad65d"/>
+  <ellipse cx="50" cy="52" rx="10" ry="12" fill="#f4f8dc"/>
+  ${Array.from({length:12},(_,i)=>`<ellipse cx="50" cy="31" rx="2.2" ry="3.6" fill="#1d1d1d" transform="rotate(${i*30} 50 52)"/>`).join('')}
+  ${Array.from({length:12},(_,i)=>`<line x1="50" y1="40" x2="50" y2="20" stroke="#c8ec96" stroke-width="1.2" opacity=".7" transform="rotate(${i*30+15} 50 52)"/>`).join('')}
+  <path d="M22 34C26 26 34 20 42 18" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>`,
+grape:`
+  <path d="M50 22C50 14 54 8 60 4" fill="none" stroke="#6b3d1e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M52 16C60 6 76 8 82 16C72 24 60 24 52 16Z" fill="#4fa33a" stroke="#2f7a24" stroke-width="2.4" stroke-linejoin="round"/>
+  ${[[30,34],[50,30],[70,34],[40,50],[60,50],[30,66],[50,66],[70,66],[40,82],[60,82]].filter((_,i)=>i!==5&&i!==7).concat([[50,96]]).map(([x,y])=>`
+    <circle cx="${x}" cy="${y-6}" r="11.5" fill="#7b3fa6" stroke="#4e2270" stroke-width="2.6"/>
+    <circle cx="${x-4}" cy="${y-10}" r="3" fill="#fff" opacity=".6"/>`).join('')}`
+};
+const FRUITS = ['cherry','lemon','kiwi','grape'];
+const KO = {cherry:'체리',lemon:'레몬',kiwi:'키위',grape:'포도'};
+/* 주사위 배치 (얼굴 영역 % 좌표) + 크기(카드 폭 대비 %) */
+const POS = {
+  1:{s:62,p:[[50,50]]},
+  2:{s:44,p:[[32,28],[68,72]]},
+  3:{s:38,p:[[28,22],[50,50],[72,78]]},
+  4:{s:38,p:[[29,27],[71,27],[29,73],[71,73]]},
+  5:{s:35,p:[[27,22],[73,22],[50,50],[27,78],[73,78]]},
+};
+function card(f,n,w=120,cls=''){
+  if(f==='back') return `<div class="hc back ${cls}" style="--w:${w}px"><div class="face"></div><div class="logo">${bellSvg(true)}<b>과일벨</b></div></div>`;
+  const L=POS[n];
+  const svgs=L.p.map(([x,y],i)=>`<svg class="fr" viewBox="0 0 100 100" style="left:${x}%;top:${y}%;width:${L.s}%;aspect-ratio:1">${FR[f]}</svg>`).join('');
+  return `<div class="hc f-${f} ${cls}" style="--w:${w}px"><div class="face">${svgs}</div></div>`;
+}
+function bellSvg(small=false){
+  return `<svg viewBox="0 0 200 178"${small?'':''}>
+    <defs>
+      <linearGradient id="gd${small?'s':''}" x1="0" x2="1"><stop offset="0" stop-color="#b9820f"/><stop offset=".35" stop-color="#ffe27a"/><stop offset=".6" stop-color="#f3bf2e"/><stop offset="1" stop-color="#a86f08"/></linearGradient>
+      <linearGradient id="rb${small?'s':''}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ef4a40"/><stop offset="1" stop-color="#a91f1f"/></linearGradient>
+    </defs>
+    <ellipse cx="100" cy="166" rx="86" ry="10" fill="rgba(0,0,0,.25)"/>
+    <rect x="14" y="134" width="172" height="30" rx="12" fill="url(#rb${small?'s':''})" stroke="#7d1414" stroke-width="3"/>
+    <rect x="22" y="138" width="156" height="6" rx="3" fill="#fff" opacity=".25"/>
+    <path d="M28 136C28 84 60 52 100 52S172 84 172 136Z" fill="url(#gd${small?'s':''})" stroke="#8a5a06" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M52 112C56 88 72 72 92 66" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+    <rect x="92" y="34" width="16" height="22" rx="3" fill="#9a9a9a" stroke="#555" stroke-width="2.5"/>
+    <ellipse cx="100" cy="30" rx="20" ry="9" fill="#d8d8d8" stroke="#555" stroke-width="3"/>
+    <ellipse cx="94" cy="27" rx="7" ry="2.5" fill="#fff" opacity=".8"/>
+  </svg>`;
+}
+
+/* 1. 카드 전체 */
+document.getElementById('fruits').innerHTML = FRUITS.map(f=>`
+  <div style="margin-bottom:20px">
+    <div style="font-weight:800;font-size:14px;margin-bottom:10px;color:var(--${f})">${KO[f]}</div>
+    <div class="row">${[1,2,3,4,5].map(n=>`<div>${card(f,n,108)}<div class="cap">${n}개 · ${[0,5,3,3,2,1][n]}장</div></div>`).join('')}</div>
+  </div>`).join('');
+document.getElementById('backCard').innerHTML = card('back',0,120);
+document.getElementById('bigBell').outerHTML = `<div style="width:200px;height:178px">${bellSvg()}</div>`;
+
+/* 폰 공통 조각 */
+const topBar = (code='4827', mid='') => `<div class="topbar"><span class="code">${code}</span><span>${mid}</span>
+  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>`;
+function opp(name,init,left,cards,{turn=false,hit=false,dim=false,under=null}={}){
+  return `<div class="opp ${turn?"turn":""}" style="${hit?"z-index:12":""}">
+    <div class="who"><div class="av">${init}</div><div class="nm">${name}<small>더미 ${left}장</small></div></div>
+    <div class="slot">${under?card(under[0],under[1],78,'under'):''}${cards?card(cards[0],cards[1],78,(hit?'hit':'')+(dim?' dim':'')):''}</div>
+  </div>`;
+}
+const table = (extra='') => `<div class="table"><div class="ring"></div><div class="bell">${bellSvg()}</div>${extra}</div>`;
+function me(top,left,{go=false,hit=false,dim=false,label='나 (나)',timer=false}={}){
+  return `<div class="me"><div class="melabel"><span>${label}</span>${timer?'<span class="timer"><i></i></span>':'<span style="opacity:.7">더미 '+left+'장</span>'}</div>
+    <div class="mine">
+      <div><div class="slot">${top?card(top[0],top[1],100,(hit?'hit':'')+(dim?' dim':'')):''}</div><div class="lbl">내가 펼친 카드</div></div>
+      <div><div class="deck ${go?'go':''}">${card('back',0,100)}${card('back',0,100)}${card('back',0,100)}<span class="n">${left}</span>${go?'<span class="tapme">탭해서 뒤집기</span>':''}</div><div class="lbl" style="opacity:${go?0:.85}">내 더미</div></div>
+    </div></div>`;
+}
+
+/* ① 대기실 */
+document.getElementById('ph0').innerHTML = `
+  <div class="hero">
+    <div class="fan">${[['cherry',2],['lemon',3],['kiwi',5],['grape',1]].map(([f,n],i)=>`<div style="position:absolute;left:50%;bottom:0;transform:translateX(-50%) rotate(${(i-1.5)*16}deg) translateY(${Math.abs(i-1.5)*6}px);transform-origin:50% 140%">${card(f,n,56)}</div>`).join('')}</div>
+    <div class="wm">과일벨<small>FRUIT BELL</small></div>
+  </div>
+  <div class="panel lc"><small>방 코드</small><b>4827</b></div>
+  <div class="panel"><h3>참가자 <span>4 / 6</span></h3>
+    <ul class="plist">
+      <li><span class="av">민</span>민지<span class="tag">방장</span></li>
+      <li><span class="av">준</span>준호</li>
+      <li><span class="av">서</span>서연</li>
+      <li><span class="av">나</span>나 (나)</li>
+    </ul></div>
+  <div class="panel" style="padding:10px 16px">
+    <div class="setting">뒤집기 제한시간<i>5초</i></div>
+    <div class="setting">헛종 벌칙<i>모두에게 1장</i></div>
+  </div>
+  <div class="btn">게임 시작</div>`;
+
+/* ② 내 차례 — 체리2, 레몬3, 포도1, 내 키위4 → 5개 없음 */
+document.getElementById('ph1').innerHTML = topBar('4827','남은 4명') +
+  `<div class="opps">${opp('민지','민',11,['cherry',2])}${opp('준호','준',13,['lemon',3],{under:['kiwi',1]})}${opp('서연','서',12,['grape',1])}</div>` +
+  table('<div class="bell-hint">과일 하나가 딱 5개면 종을 치세요!</div>') +
+  `<div class="banner">내 차례예요 — 더미를 탭해서 한 장 뒤집어요</div>` +
+  me(['kiwi',4],12,{go:true,timer:true,label:'내 차례'});
+
+/* ③ 종 성공 — 민지 체리2 + 서연 체리3 = 5 */
+const burst = `<svg class="burst" viewBox="0 0 300 300">${Array.from({length:16},(_,i)=>`<path d="M150 150L${150+140*Math.cos(i*Math.PI/8-0.06)} ${150+140*Math.sin(i*Math.PI/8-0.06)}L${150+140*Math.cos(i*Math.PI/8+0.06)} ${150+140*Math.sin(i*Math.PI/8+0.06)}Z" fill="#ffe14a" opacity=".35"/>`).join('')}</svg>`;
+document.getElementById('ph2').innerHTML = topBar('4827','남은 4명') +
+  `<div class="opps">${opp('민지','민',10,['cherry',2],{hit:true})}${opp('준호','준',12,['lemon',4],{dim:true})}${opp('서연','서',11,['cherry',3],{hit:true})}</div>` +
+  table(burst) +
+  `<div class="banner" style="opacity:0">.</div>` +
+  me(['grape',2],11,{dim:true}) +
+  `<div class="ov win" style="justify-content:flex-start;padding-top:330px"><b>땡! 내가 먼저!</b><p>체리 2 + 3 = 5개</p><span class="chip">펼친 카드 9장을 가져와요 → 내 더미 20장</span></div>`;
+
+/* ④ 헛종 — 체리1, 레몬3, 포도2, 키위4 */
+const flyCard = (x,y,r) => `<div class="fly" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${card('back',0,54)}</div>`;
+document.getElementById('ph3').innerHTML = topBar('4827','남은 4명') +
+  `<div class="opps">${opp('민지','민',11,['cherry',1])}${opp('준호','준',13,['lemon',3])}${opp('서연','서',12,['grape',2])}</div>` +
+  table() +
+  `<div class="banner" style="opacity:0">.</div>` +
+  me(['kiwi',4],9) +
+  `<div class="ov bad"><b>헛종!</b><p>5개인 과일이 없어요<br>다른 사람에게 1장씩 (3장)</p><span class="chip">1초 동안 종을 칠 수 없어요</span></div>` +
+  flyCard(60,250,-30) + flyCard(170,220,6) + flyCard(275,250,32);
+</script>
+</body>
+</html>
