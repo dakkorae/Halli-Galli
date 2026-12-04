@@ -1,0 +1,33 @@
+/* 할뤼갈뤼 — 카드 컴포넌트 (크기는 --w 하나로 조절) */
+:root{
+  /* 과일 4종: main(과일) · tint(카드 바탕) · dot(바탕 무늬) */
+  --cherry:#e0262f; --cherry-t:#fff0ee; --cherry-d:#ffd9d4;
+  --lemon:#f5bd12;  --lemon-t:#fff8dc;  --lemon-d:#ffecaa;
+  --kiwi:#5aa72e;   --kiwi-t:#effae4;   --kiwi-d:#d4efbf;
+  --grape:#7b3fa6;  --grape-t:#f5ecfb;  --grape-d:#e3d0f2;
+}
+.hc{--w:120px; --m:var(--cherry); --t:var(--cherry-t); --dt:var(--cherry-d);
+  width:var(--w); height:calc(var(--w)*1.4); font-size:calc(var(--w)/10);
+  position:relative; border-radius:1em; background:#fff; flex:none; user-select:none; -webkit-user-select:none;
+  box-shadow:0 .1em .15em rgba(0,0,0,.12),0 .35em 1em rgba(0,0,0,.18)}
+.hc.f-cherry{--m:var(--cherry);--t:var(--cherry-t);--dt:var(--cherry-d)}
+.hc.f-lemon {--m:var(--lemon); --t:var(--lemon-t); --dt:var(--lemon-d)}
+.hc.f-kiwi  {--m:var(--kiwi);  --t:var(--kiwi-t);  --dt:var(--kiwi-d)}
+.hc.f-grape {--m:var(--grape); --t:var(--grape-t); --dt:var(--grape-d)}
+.hc .face{position:absolute;inset:.5em;border-radius:.65em;overflow:hidden;
+  background:radial-gradient(circle,var(--dt) .13em,transparent .15em) 0 0/1.1em 1.1em,var(--t);
+  box-shadow:inset 0 0 0 .18em var(--m)}
+.hc .face::after{content:"";position:absolute;inset:.42em;border-radius:.4em;border:.08em dashed var(--m);opacity:.35}
+.hc svg.fr{position:absolute;transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 .08em 0 rgba(0,0,0,.18))}
+/* 뒷면 */
+.hc.back .face{background:
+  radial-gradient(circle at 50% 50%,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 55%),
+  repeating-linear-gradient(45deg,#1d6b61 0 .6em,#16574f .6em 1.2em);box-shadow:none}
+.hc.back .face::after{border-color:#ffe14a;opacity:.55}
+.hc.back .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);width:7.6em;height:5.2em;border-radius:50%;
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 .18em 0 rgba(0,0,0,.25);z-index:1}
+.hc.back .logo svg{width:2.2em;height:2em}
+.hc.back .logo b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:1.35em;line-height:1;color:#16574f;letter-spacing:-.04em}
+/* 상태 */
+.hc.hit{box-shadow:0 0 0 .3em #ffe14a,0 0 1.4em .3em rgba(255,225,74,.7)}
+.hc.dim{filter:saturate(.35) brightness(.75)}

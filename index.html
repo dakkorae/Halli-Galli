@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#16574f">
+<meta name="description" content="각자 스마트폰으로 함께 하는 과일 종치기 게임, 할뤼갈뤼">
+<title>할뤼갈뤼</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='50' width='56' height='10' rx='4' fill='%23d8352c'/%3E%3Cpath d='M10 50C10 30 20 20 32 20S54 30 54 50Z' fill='%23f3bf2e' stroke='%238a5a06' stroke-width='3'/%3E%3Crect x='28' y='10' width='8' height='10' fill='%23888'/%3E%3Cellipse cx='32' cy='9' rx='9' ry='4' fill='%23ccc'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+<div id="loading" class="loading">
+  <div class="loading-box">
+    <div id="loadingFan" class="fan"></div>
+    <div class="wordmark">할뤼갈뤼<span>FRUIT BELL</span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div id="loadingText" class="muted">불러오는 중</div>
+  </div>
+</div>
+
+<!-- 첫 화면·대기실 -->
+<main id="screen" class="screen" hidden></main>
+
+<!-- 게임 화면 -->
+<section id="game" class="game" hidden>
+  <header class="g-top">
+    <span id="roomBadge" class="g-code"></span>
+    <span id="turnInfo" class="g-turninfo"></span>
+    <span id="clock" class="g-clock" hidden></span>
+    <button id="btnMenu" class="g-icon" aria-label="메뉴">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </header>
+  <div id="opps" class="opps"></div>
+  <div id="table" class="table">
+    <div class="ring"></div>
+    <button id="bell" class="bell" aria-label="종 치기"></button>
+    <div id="bellHint" class="bell-hint">과일 하나가 딱 5개면 종을 치세요!</div>
+    <div id="eventToast" class="event-toast" aria-live="polite"></div>
+  </div>
+  <div class="me">
+    <div class="melabel"><span id="meLabel"></span><span id="timer" class="timer" hidden><i></i></span></div>
+    <div class="mine">
+      <div class="col"><div id="myPile" class="slot big"></div><div class="lbl">내가 펼친 카드</div></div>
+      <div class="col"><div id="myDeck" class="deck" role="button" aria-label="카드 뒤집기"></div><div id="deckLbl" class="lbl">내 더미</div></div>
+    </div>
+  </div>
+  <!-- 종 결과 -->
+  <div id="ringOv" class="ring-ov" hidden></div>
+  <div id="result" class="result" hidden></div>
+</section>
+
+<!-- 메뉴 -->
+<div id="menu" class="sheet" hidden>
+  <div class="sheet-box">
+    <h3>메뉴</h3>
+    <label class="row">효과음 <input id="chkSound" type="checkbox" checked></label>
+    <label class="row">진동 <input id="chkVibe" type="checkbox" checked></label>
+    <button id="btnRules" class="btn-line">규칙 보기</button>
+    <button id="btnLeave" class="btn-line danger">방 나가기</button>
+    <button id="menuClose" class="btn-text">닫기</button>
+  </div>
+</div>
+
+<!-- 확인 -->
+<div id="confirm" class="sheet" hidden>
+  <div class="sheet-box">
+    <h3 id="confirmTitle">나갈까요?</h3>
+    <p id="confirmText" class="muted center"></p>
+    <div class="row2"><button id="confirmNo" class="btn light">취소</button><button id="confirmYes" class="btn">나가기</button></div>
+  </div>
+</div>
+
+<!-- 규칙 -->
+<div id="rules" class="sheet" hidden>
+  <div class="sheet-box rules">
+    <h3>할뤼갈뤼 규칙</h3>
+    <ol>
+      <li>과일 카드 56장(체리·레몬·키위·포도 × 1~5개)을 똑같이 나눠 <b>뒷면으로</b> 쌓아 둡니다. 남는 카드는 빼 둬요.</li>
+      <li>차례가 되면 내 더미를 탭해 맨 위 카드를 <b>한 장 뒤집어</b> 내 앞에 펼칩니다. 앞에 놓인 카드 위에 덮어요.</li>
+      <li>모두가 펼친 <b>맨 윗장</b>에서 어떤 과일이든 <b>딱 5개</b>가 보이면 가운데 <b>종</b>을 칩니다. 차례와 상관없이 누구나!</li>
+      <li>가장 먼저 친 사람이 펼쳐진 카드를 <b>모두 가져가</b> 내 더미 아래에 넣고, 다음 카드를 뒤집어요. (먼저 친 순서는 서버에 먼저 도착한 순)</li>
+      <li>5개가 아닌데 치면 <b>헛종</b>! 다른 사람 모두에게 카드를 1장씩 줍니다. 헛종 뒤 1초 동안은 종을 칠 수 없어요.</li>
+      <li>뒤집을 카드가 다 떨어진 채로 차례가 오면 <b>탈락</b>. 헛종 벌칙으로 카드를 다 줘도 탈락이에요.</li>
+      <li>마지막까지 남은 한 사람이 이깁니다. 시간 제한을 정했다면, 시간이 다 됐을 때 카드가 가장 많은 사람이 이겨요.</li>
+    </ol>
+    <button id="rulesClose" class="btn">확인</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>과일벨(가칭) — 할리갈리 모바일 시안 v1</title>
+<title>할뤼갈뤼 — 모바일 시안 v1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ table.cmp th{background:#fafaf8;font-weight:800;font-size:12.5px;color:#555}
 .hc.back .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);width:7.4em;height:5.2em;border-radius:50%;
   background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 .18em 0 rgba(0,0,0,.25);z-index:1}
 .hc.back .logo svg{width:2.2em;height:2.2em}
-.hc.back .logo b{font-family:'Black Han Sans';font-weight:400;font-size:1.5em;line-height:1;color:var(--felt);letter-spacing:-.04em}
+.hc.back .logo b{font-family:'Black Han Sans';font-weight:400;font-size:1.3em;line-height:1;color:var(--felt);letter-spacing:-.04em}
 /* 상태 */
 .hc.hit{box-shadow:0 0 0 .3em var(--accent),0 0 1.4em .3em rgba(255,225,74,.7)}
 .hc.dim{filter:saturate(.35) brightness(.75)}
@@ -132,7 +132,7 @@ table.cmp th{background:#fafaf8;font-weight:800;font-size:12.5px;color:#555}
 </style>
 </head>
 <body>
-<h1>과일벨<span style="font-size:20px;color:#999"> (가칭)</span> · 할리갈리 모바일 시안 v1</h1>
+<h1>할뤼갈뤼 · 모바일 시안 v1</h1>
 <p class="lead">원카드 클래식과 같은 방식(각자 폰으로 방 코드 입장, Firebase 실시간 동기화)으로 만드는 할리갈리입니다. 규칙은 보드게임과 같고, 카드는 <b>“과일 4종 × 1~5개”라는 구성만 같고 과일 종류·그림·색·뒷면은 모두 새로</b> 그렸습니다. 그림은 이미지 파일 없이 전부 SVG 코드입니다.</p>
 
 <h2>1. 과일 카드 — 체리 · 레몬 · 키위 · 포도</h2>
@@ -225,7 +225,7 @@ const POS = {
   5:{s:35,p:[[27,22],[73,22],[50,50],[27,78],[73,78]]},
 };
 function card(f,n,w=120,cls=''){
-  if(f==='back') return `<div class="hc back ${cls}" style="--w:${w}px"><div class="face"></div><div class="logo">${bellSvg(true)}<b>과일벨</b></div></div>`;
+  if(f==='back') return `<div class="hc back ${cls}" style="--w:${w}px"><div class="face"></div><div class="logo">${bellSvg(true)}<b>할뤼갈뤼</b></div></div>`;
   const L=POS[n];
   const svgs=L.p.map(([x,y],i)=>`<svg class="fr" viewBox="0 0 100 100" style="left:${x}%;top:${y}%;width:${L.s}%;aspect-ratio:1">${FR[f]}</svg>`).join('');
   return `<div class="hc f-${f} ${cls}" style="--w:${w}px"><div class="face">${svgs}</div></div>`;
@@ -278,7 +278,7 @@ function me(top,left,{go=false,hit=false,dim=false,label='나 (나)',timer=false
 document.getElementById('ph0').innerHTML = `
   <div class="hero">
     <div class="fan">${[['cherry',2],['lemon',3],['kiwi',5],['grape',1]].map(([f,n],i)=>`<div style="position:absolute;left:50%;bottom:0;transform:translateX(-50%) rotate(${(i-1.5)*16}deg) translateY(${Math.abs(i-1.5)*6}px);transform-origin:50% 140%">${card(f,n,56)}</div>`).join('')}</div>
-    <div class="wm">과일벨<small>FRUIT BELL</small></div>
+    <div class="wm">할뤼갈뤼<small>FRUIT BELL</small></div>
   </div>
   <div class="panel lc"><small>방 코드</small><b>4827</b></div>
   <div class="panel"><h3>참가자 <span>4 / 6</span></h3>
