@@ -16,8 +16,9 @@ button:disabled{cursor:default}
 .loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--navy);color:#fff;z-index:50}
 .loading-box{display:flex;flex-direction:column;align-items:center;gap:16px;width:240px}
 .loading .muted{color:rgba(255,255,255,.7);font-size:13px}
-.fan{position:relative;height:130px;width:200px}
-.fan .hc{position:absolute;left:50%;bottom:0;--w:66px;transform-origin:50% 130%}
+/* 카드 부채: 기울인 카드 모서리가 아래로 내려오는 만큼(카드 폭의 약 1/4) 띄워서 글자와 겹치지 않게 */
+.fan{--fw:66px;position:relative;height:calc(var(--fw)*1.72);width:calc(var(--fw)*3.2)}
+.fan .hc{position:absolute;left:50%;bottom:calc(var(--fw)*.28);--w:var(--fw);transform-origin:50% 130%}
 .wordmark{font-family:'Black Han Sans';font-size:44px;line-height:1;display:flex;flex-direction:column;align-items:center}
 .wordmark span{font-size:13px;letter-spacing:.4em;color:var(--accent);margin-top:6px}
 .progress{width:100%;height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -26,7 +27,7 @@ button:disabled{cursor:default}
 /* ---------- 첫 화면·대기실 ---------- */
 .screen{min-height:100%;max-width:480px;margin:0 auto;padding:calc(24px + var(--safe-t)) 20px calc(30px + var(--safe-b))}
 .hero{background:var(--navy);color:#fff;border-radius:24px;padding:22px 20px 18px;text-align:center;overflow:hidden;position:relative}
-.hero .fan{margin:0 auto 6px;height:118px}
+.hero .fan{--fw:60px;margin:0 auto 8px}
 .hero .wordmark{font-size:40px}
 .hero p{font-size:13px;opacity:.8;margin-top:8px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
@@ -65,9 +66,9 @@ button:disabled{cursor:default}
   background:radial-gradient(ellipse at 50% 46%,#22766b 0,var(--felt) 50%,var(--felt-2) 100%);
   padding-top:var(--safe-t);padding-bottom:var(--safe-b);
   /* 화면 크기에 비례하는 크기 (휴대폰 → 태블릿·크롬북까지) */
-  --opp-w:clamp(52px,min(12.5vh,24vw),128px);
-  --my-w:clamp(70px,min(16vh,27vw),150px);
-  --bell:clamp(120px,min(25vh,46vw),280px);
+  --opp-w:clamp(52px,min(12.5vh,24vw),150px);
+  --my-w:clamp(70px,min(16vh,27vw),180px);
+  --bell:clamp(120px,min(25vh,46vw),300px);
   --av:clamp(26px,3.8vh,44px);
   --fs:clamp(12px,1.75vh,17px);
   touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -186,18 +187,58 @@ button:disabled{cursor:default}
   .g-icon{width:46px;height:46px}
   .opp{max-width:220px}
 }
-/* 낮은 가로 화면(휴대폰 가로): 상대는 왼쪽, 종은 가운데, 나는 오른쪽 */
-@media (orientation:landscape) and (max-height:520px){
-  .game{--opp-w:clamp(40px,17vh,72px);--my-w:clamp(50px,22vh,96px);--bell:clamp(96px,38vh,190px);--av:24px;
-    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);grid-template-rows:auto 1fr}
-  .game.many{--opp-w:clamp(36px,14vh,60px)}
-  .g-top{grid-column:1 / 4;padding:4px 12px 0}
-  .g-icon{width:32px;height:32px}
-  .opps{grid-column:1;align-content:center;padding:0 4px}
-  .opp{flex-basis:calc(33.33% - 4px)}
+/* ---------- 넓은 화면: 첫 화면·대기실을 두 칸으로 ----------
+   태블릿 가로·크롬북·PC (폭 900px 이상), 휴대폰 가로 */
+@media (min-width:900px), (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .screen{max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(16px,3vw,36px);align-items:start;align-content:start}
+  .screen > *{grid-column:2}
+  .screen > :first-child{grid-column:1;grid-row:1 / span 20;position:sticky;top:calc(24px + var(--safe-t))}
+  .screen > :nth-child(2){margin-top:0}
+  .hero{min-height:min(560px,calc(100vh - 48px));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px}
+  .hero .fan{--fw:clamp(60px,9vh,96px)}
+  .hero .wordmark{font-size:clamp(40px,6.5vh,64px)}
+  .hero p{font-size:clamp(13px,1.8vh,16px)}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+  .screen{padding-top:calc(12px + var(--safe-t));padding-bottom:calc(12px + var(--safe-b))}
+  .screen > :first-child{top:calc(12px + var(--safe-t))}
+  .hero{min-height:calc(100vh - 24px);padding:14px}
+  .hero .fan{--fw:clamp(44px,13vh,60px)}
+  .hero .wordmark{font-size:34px}
+  .lobby-code b{font-size:44px}
+  .qr img{width:140px;height:140px}
+}
+/* 큰 화면(크롬북·PC)은 전체를 조금 크게 */
+@media (min-width:1280px) and (min-height:860px){
+  .screen{zoom:1.15}
+}
+
+/* ---------- 넓은 가로 화면 게임: 상대는 왼쪽, 종은 가운데, 나는 오른쪽 ----------
+   휴대폰 가로·태블릿 가로·크롬북·PC (가로:세로가 1.3 이상) */
+@media (min-aspect-ratio:13/10){
+  .game{--opp-w:clamp(40px,min(17vh,9vw),170px);--my-w:clamp(50px,min(24vh,11vw),210px);--bell:clamp(96px,min(38vh,22vw),340px);
+    --av:clamp(24px,4.2vh,48px);
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.95fr);grid-template-rows:auto 1fr;padding-left:max(1.5vw,var(--safe-l,0px));padding-right:1.5vw}
+  .game.many{--opp-w:clamp(36px,min(14vh,7.5vw),140px);--bell:clamp(96px,min(38vh,22vw),340px)}
+  .game > .g-top,.game > .opps,.game > .table,.game > .me{max-width:none;margin:0}
+  .g-top{grid-column:1 / 4}
+  .opps{grid-column:1;align-content:center;padding:0 4px;row-gap:clamp(8px,2.5vh,24px)}
+  .opp{flex-basis:calc(33.33% - 4px);max-width:none}
   .table{grid-column:2;min-height:0}
-  .me{grid-column:3;display:flex;flex-direction:column;justify-content:center;background:none;padding:0 8px 6px}
-  .melabel{padding:0 4px 6px;flex-wrap:wrap;gap:4px}
-  .timer{width:80px}
-  .mine{gap:22px}
+  .me{grid-column:3;display:flex;flex-direction:column;justify-content:center;background:none;padding:0 4px 10px}
+  .melabel{padding:0 4px 10px;flex-wrap:wrap;gap:6px}
+  .timer{width:min(110px,40%)}
+  .mine{gap:clamp(16px,2.5vw,40px)}
+  .ring-ov .tops .hc{--w:clamp(44px,12vh,100px)}
+  /* 안내문·알림은 화면 맨 아래가 아니라 종 바로 아래에 */
+  .bell-hint,.event-toast{bottom:auto;top:calc(50% + var(--bell)*.48 + 12px)}
+  .g-code,.g-turninfo,.g-clock,.who .nm,.melabel,.event-toast,.bell-hint,.mine .lbl{font-size:var(--fs)}
+  .who .nm small{font-size:calc(var(--fs)*.85)}
+}
+/* 휴대폰 가로처럼 낮은 화면 */
+@media (min-aspect-ratio:13/10) and (max-height:520px){
+  .g-top{padding:4px 12px 0}
+  .g-icon{width:32px;height:32px}
+  .table .ring{display:none}
+  .bell-hint{font-size:11px}
 }
