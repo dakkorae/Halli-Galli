@@ -5,7 +5,7 @@
 
 - **실시간 동기화**: Firebase 익명 로그인 + Realtime Database — 공용 프로젝트 `mobile board game`(`mahe-for-mobile`)의 `halligalli/rooms` 경로
 - **카드 그림**: 모두 SVG·CSS 코드로 그려서 이미지 파일이 없습니다 (`js/cards.js`, `css/cards.css`). 원작과 다른 과일(체리·레몬·키위·포도)과 그림을 씁니다.
-- **배포**: 빌드 도구 없음. 정적 호스팅(Vercel 등)에 저장소를 그대로 연결하면 됩니다.
+- **배포**: Vercel — https://hallgall.vercel.app (빌드 도구 없음, `main`에 push하면 자동 배포)
 
 ## 파일 구성
 
