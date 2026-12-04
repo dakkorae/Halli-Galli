@@ -1,28 +1,44 @@
 {
-  "//": "dakkorae/mahe 저장소 database.rules.json 의 rules 안에 아래 halligalli 항목을 onecard 옆에 붙여 넣고 배포한다.",
+  "//": "dakkorae/mahe 저장소 database.rules.json 의 rules 안에 들어가는 halligalli 항목 (원카드 onecard 항목과 같은 구조). 2026-12-04 서버에 배포함.",
   "halligalli": {
     "rooms": {
       "$code": {
-        ".read": "auth != null",
-        ".write": "auth != null && !newData.exists() && data.exists() && (data.child('meta/hostUid').val() === auth.uid || data.child('meta/createdAt').val() < now - 86400000)",
+        ".validate": "$code.matches(/^[0-9]{4}$/)",
+        ".write": "auth != null && data.exists() && !newData.exists() && (data.child('meta/hostUid').val() === auth.uid || data.child('meta/createdAt').val() < now - 86400000)",
         "meta": {
+          ".read": "auth != null",
           ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || data.child('hostUid').val() === auth.uid)",
           ".validate": "newData.hasChildren(['hostUid', 'status', 'createdAt'])",
-          "hostUid": {
-            ".write": "auth != null && root.child('halligalli/rooms/' + $code + '/players/' + auth.uid).exists() && newData.val() === auth.uid"
+          "status": {
+            ".validate": "newData.val() === 'lobby' || newData.val() === 'playing' || newData.val() === 'ended'"
           },
-          "status": { ".validate": "newData.isString() && newData.val().matches(/^(lobby|playing|ended)$/)" }
+          "hostUid": {
+            ".write": "auth != null && newData.val() === auth.uid && root.child('halligalli/rooms/' + $code + '/players/' + auth.uid).exists() && (!root.child('halligalli/rooms/' + $code + '/players/' + data.val()).exists() || root.child('halligalli/rooms/' + $code + '/players/' + data.val() + '/connected').val() === false)"
+          }
         },
         "players": {
+          ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || root.child('halligalli/rooms/' + $code + '/meta/hostUid').val() === auth.uid)",
-            "name": { ".validate": "newData.isString() && newData.val().length <= 10" },
-            "connected": { ".validate": "newData.isBoolean()" }
+            ".write": "auth != null && (($uid === auth.uid && (data.exists() || newData.parent().parent().child('meta/status').val() === 'lobby')) || root.child('halligalli/rooms/' + $code + '/meta/hostUid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['name', 'joinedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10"
+            },
+            "connected": {
+              ".validate": "newData.isBoolean()"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "game": {
-          ".write": "auth != null && root.child('halligalli/rooms/' + $code + '/players/' + auth.uid).exists() && newData.exists() && (root.child('halligalli/rooms/' + $code + '/meta/hostUid').val() === auth.uid || newData.child('version').val() === data.child('version').val() + 1)",
-          ".validate": "newData.hasChildren(['version', 's']) && newData.child('s').isString() && newData.child('s').val().length < 20000"
+          ".read": "auth != null && root.child('halligalli/rooms/' + $code + '/players/' + auth.uid).exists()",
+          ".write": "auth != null && root.child('halligalli/rooms/' + $code + '/players/' + auth.uid).exists() && (data.exists() || root.child('halligalli/rooms/' + $code + '/meta/hostUid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['version', 's']) && newData.child('s').isString() && newData.child('s').val().length < 30000 && (!data.exists() || newData.child('version').val() === data.child('version').val() + 1)"
         }
       }
     }
